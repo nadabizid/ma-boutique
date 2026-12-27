@@ -6,6 +6,17 @@ import { useAdmin } from '@/components/admin/AdminContext';
 import ImageUploader from '@/components/admin/ImageUploader';
 import { Notice } from '@/components/admin/ui';
 import AppearanceSettings from '@/components/admin/AppearanceSettings';
+import { ANNOUNCEMENT_ANIMATIONS, EFFECT_LEVELS, HERO_SHAPES } from '@/lib/effects';
+
+// Aperçu miniature de chaque forme d'image de la bannière
+const SHAPE_PREVIEW: Record<string, string> = {
+  arche: 'w-10 h-12 rounded-t-full',
+  galet: 'w-12 h-12 shape-galet',
+  arrondi: 'w-10 h-12 rounded-xl',
+  cercle: 'w-12 h-12 rounded-full',
+  polaroid: 'w-10 h-11 -rotate-6 border-[3px] border-b-[9px] border-white shadow',
+  carre: 'w-12 h-12',
+};
 
 const TABS = [
   { key: 'store', label: 'Boutique' },
@@ -61,6 +72,7 @@ export default function SettingsPage() {
         gift_wrap: s.gift_wrap,
         announcement: s.announcement,
         hero: s.hero,
+        effects: s.effects,
         home_sections: s.home_sections,
         seo: s.seo,
         notifications: s.notifications,
@@ -159,7 +171,22 @@ export default function SettingsPage() {
           <div className="card space-y-4">
             <p className="font-medium text-ink">Bandeau d'annonce (tout en haut du site)</p>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!s.announcement.enabled} onChange={(e) => up('announcement', 'enabled', e.target.checked)} /> Afficher le bandeau</label>
-            <input className="field-input" maxLength={200} placeholder="Ex : Livraison offerte dès 150 TND 🚚" value={s.announcement.text} onChange={(e) => up('announcement', 'text', e.target.value)} />
+            <input className="field-input" maxLength={300} placeholder="Ex : Livraison offerte dès 150 TND 🚚" value={s.announcement.text} onChange={(e) => up('announcement', 'text', e.target.value)} />
+            <div>
+              <p className="field-label">Animation du bandeau</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {ANNOUNCEMENT_ANIMATIONS.map((o) => (
+                  <button key={o.value} type="button" onClick={() => up('announcement', 'animation', o.value)}
+                    className={`text-left border rounded p-2 text-sm ${(s.announcement.animation || 'defilement') === o.value ? 'border-forest ring-1 ring-forest bg-forest/5' : 'border-line hover:border-ink/40'}`}>
+                    <span className="block font-medium text-ink">{o.label}</span>
+                    <span className="block text-xs text-ink/50">{o.help}</span>
+                  </button>
+                ))}
+              </div>
+              {s.announcement.animation === 'alternance' && (
+                <p className="text-xs text-ink/50 mt-2">Exemple : Livraison gratuite dès 150 DT | Nouveaux carnets disponibles | Paiement à la livraison</p>
+              )}
+            </div>
           </div>
 
           <div className="card space-y-4">
@@ -177,6 +204,34 @@ export default function SettingsPage() {
             <div>
               <p className="field-label">Image de la bannière</p>
               <ImageUploader images={s.hero.image_url ? [s.hero.image_url] : []} max={1} onChange={(urls) => up('hero', 'image_url', urls[0] || '')} />
+            </div>
+            <div>
+              <p className="field-label">Forme de l'image</p>
+              <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+                {HERO_SHAPES.map((o) => (
+                  <button key={o.value} type="button" onClick={() => up('hero', 'image_shape', o.value)} title={o.help}
+                    className={`flex flex-col items-center gap-2 border rounded p-3 text-xs ${(s.hero.image_shape || 'arche') === o.value ? 'border-forest ring-1 ring-forest bg-forest/5 text-ink' : 'border-line text-ink/60 hover:border-ink/40'}`}>
+                    <span className="h-14 flex items-center justify-center">
+                      <span className={`block bg-clay/40 ${SHAPE_PREVIEW[o.value]}`} />
+                    </span>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="card space-y-3">
+            <p className="font-medium text-ink">Animations du site</p>
+            <p className="text-xs text-ink/50">Les visiteurs qui ont réduit les animations dans leur téléphone ou ordinateur voient toujours le site sans mouvement.</p>
+            <div className="grid md:grid-cols-3 gap-2">
+              {EFFECT_LEVELS.map((o) => (
+                <button key={o.value} type="button" onClick={() => setS({ ...s, effects: { ...(s.effects || {}), level: o.value } })}
+                  className={`text-left border rounded p-3 text-sm ${((s.effects && s.effects.level) || 'douces') === o.value ? 'border-forest ring-1 ring-forest bg-forest/5' : 'border-line hover:border-ink/40'}`}>
+                  <span className="block font-medium text-ink">{o.label}</span>
+                  <span className="block text-xs text-ink/50">{o.help}</span>
+                </button>
+              ))}
             </div>
           </div>
 

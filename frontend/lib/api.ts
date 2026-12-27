@@ -52,13 +52,14 @@ export type PublicSettings = {
   theme: { preset: string; colors: Record<string, string> | null };
   shipping: { default_fee: number; free_threshold: number | null; rates: Record<string, number> };
   gift_wrap: { enabled: boolean; price: number };
-  announcement: { enabled: boolean; text: string };
+  announcement: { enabled: boolean; text: string; animation?: import('./effects').AnnouncementAnimation };
+  effects: { level: import('./effects').EffectLevel };
   seo: { site_title: string; site_description: string };
   governorates: string[];
 };
 
 export type HomeData = {
-  hero: { eyebrow: string; title: string; subtitle: string; button_label: string; button_link: string; image_url: string };
+  hero: { eyebrow: string; title: string; subtitle: string; button_label: string; button_link: string; image_url: string; image_shape?: string };
   sections: { key: string; title: string; products?: Product[]; categories?: Category[] }[];
 };
 

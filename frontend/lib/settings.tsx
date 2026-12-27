@@ -8,7 +8,8 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   theme: { preset: 'foret', colors: null },
   shipping: { default_fee: 0, free_threshold: null, rates: {} },
   gift_wrap: { enabled: false, price: 0 },
-  announcement: { enabled: false, text: '' },
+  announcement: { enabled: false, text: '', animation: 'aucune' },
+  effects: { level: 'douces' },
   seo: { site_title: '', site_description: '' },
   governorates: [
     'Tunis', 'Ariana', 'Ben Arous', 'Manouba', 'Nabeul', 'Zaghouan', 'Bizerte', 'Béja', 'Jendouba', 'Le Kef', 'Siliana', 'Sousse',

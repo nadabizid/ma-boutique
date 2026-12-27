@@ -5,6 +5,7 @@ import { CartProvider } from '@/lib/cart';
 import { SettingsProvider } from '@/lib/settings';
 import { api, imageUrl } from '@/lib/api';
 import { normalizeColors, themeToCss } from '@/lib/theme';
+import { isEffectLevel } from '@/lib/effects';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -47,8 +48,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await loadSettings();
   // Couleurs choisies dans l'admin (validées : uniquement des codes #RRGGBB)
   const colors = normalizeColors(settings?.theme?.colors);
+  // Niveau d'animation choisi dans l'admin (lu par les styles de globals.css)
+  const anim = isEffectLevel(settings?.effects?.level) ? settings!.effects.level : 'douces';
   return (
-    <html lang="fr">
+    <html lang="fr" data-anim={anim}>
       <head>{colors && <style dangerouslySetInnerHTML={{ __html: `:root{${themeToCss(colors)}}` }} />}</head>
       <body className={`${fraunces.variable} ${inter.variable} font-body`}>
         <SettingsProvider initial={settings}>

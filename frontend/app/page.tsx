@@ -1,7 +1,9 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
-import { api, imageUrl } from '@/lib/api';
+import HeroImage from '@/components/HeroImage';
+import Reveal from '@/components/Reveal';
+import { api } from '@/lib/api';
 import type { HomeData } from '@/lib/api';
 import Link from 'next/link';
 
@@ -13,6 +15,7 @@ const FALLBACK: HomeData = {
     button_label: 'Voir le catalogue',
     button_link: '/produits',
     image_url: '',
+    image_shape: 'arche',
   },
   sections: [],
 };
@@ -38,27 +41,23 @@ export default async function HomePage() {
     <>
       <Header />
 
-      <section className="border-b border-line">
-        <div className="container-page py-20 md:py-28 grid md:grid-cols-2 gap-12 items-center">
+      <section className="border-b border-line overflow-hidden">
+        <div className="container-page py-8 md:py-10 grid md:grid-cols-2 gap-10 md:gap-12 items-center">
           <div>
-            {hero.eyebrow && <p className="text-clay text-sm mb-4">{hero.eyebrow}</p>}
-            <h1 className="font-display text-4xl md:text-5xl leading-tight text-ink mb-6">{hero.title}</h1>
-            {hero.subtitle && <p className="text-ink/70 mb-8 max-w-md">{hero.subtitle}</p>}
-            {hero.button_label &&
-              (external ? (
-                <a href={hero.button_link} className="btn-primary">{hero.button_label}</a>
-              ) : (
-                <Link href={hero.button_link || '/produits'} className="btn-primary">{hero.button_label}</Link>
-              ))}
-          </div>
-          <div className="aspect-square bg-surface flex items-center justify-center overflow-hidden">
-            {hero.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl(hero.image_url)} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="font-display text-2xl italic text-ink/30">{storeName}</span>
+            {hero.eyebrow && <p className="text-clay text-sm mb-4 anim-in">{hero.eyebrow}</p>}
+            <h1 className="font-display text-4xl md:text-5xl leading-tight text-ink mb-6 anim-in" style={{ ['--d' as string]: '120ms' } as React.CSSProperties}>{hero.title}</h1>
+            {hero.subtitle && <p className="text-ink/70 mb-8 max-w-md anim-in" style={{ ['--d' as string]: '240ms' } as React.CSSProperties}>{hero.subtitle}</p>}
+            {hero.button_label && (
+              <div className="anim-in" style={{ ['--d' as string]: '360ms' } as React.CSSProperties}>
+                {external ? (
+                  <a href={hero.button_link} className="btn-primary">{hero.button_label}</a>
+                ) : (
+                  <Link href={hero.button_link || '/produits'} className="btn-primary">{hero.button_label}</Link>
+                )}
+              </div>
             )}
           </div>
+          <HeroImage src={hero.image_url} shape={hero.image_shape} placeholder={storeName} />
         </div>
       </section>
 
@@ -70,22 +69,26 @@ export default async function HomePage() {
 
       {sections.map((s) => (
         <section key={s.key} className="container-page py-14">
-          <div className="flex items-end justify-between mb-8">
+          <Reveal className="flex items-end justify-between mb-8">
             <h2 className="font-display text-2xl text-ink">{s.title}</h2>
             {sectionLink[s.key] && <Link href={sectionLink[s.key]} className="text-sm text-ink/60 hover:text-ink">Voir tout →</Link>}
-          </div>
+          </Reveal>
           {s.categories ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {s.categories.map((c) => (
-                <Link key={c.id} href={`/produits?category=${c.slug}`} className="border border-line bg-surface py-10 text-center font-display text-lg hover:border-ink transition-colors">
-                  {c.name}
-                </Link>
+              {s.categories.map((c, i) => (
+                <Reveal key={c.id} delay={(i % 4) * 90}>
+                  <Link href={`/produits?category=${c.slug}`} className="card-lift block border border-line bg-surface py-10 text-center font-display text-lg hover:border-ink transition-colors">
+                    {c.name}
+                  </Link>
+                </Reveal>
               ))}
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
-              {(s.products || []).map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {(s.products || []).map((p, i) => (
+                <Reveal key={p.id} delay={(i % 4) * 90}>
+                  <ProductCard product={p} />
+                </Reveal>
               ))}
             </div>
           )}

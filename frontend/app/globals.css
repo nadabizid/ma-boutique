@@ -148,3 +148,54 @@ input:focus, textarea:focus, select:focus {
     break-after: auto;
   }
 }
+
+/* ---------- Animations (réglage « Animations du site » dans Admin > Paramètres > Page d'accueil) ----------
+   <html data-anim="aucune | douces | dynamiques"> est posé par app/layout.tsx. */
+@keyframes fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes morph {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%; }
+  33% { border-radius: 63% 37% 45% 55% / 55% 61% 39% 45%; }
+  66% { border-radius: 38% 62% 41% 59% / 60% 38% 62% 40%; }
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes ticker-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes shine { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(120%); } }
+
+/* Forme « galet » (toujours appliquée, ondule si les animations sont actives) */
+.shape-galet { border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%; }
+
+/* Douces et dynamiques */
+html:not([data-anim="aucune"]) .anim-in { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+html:not([data-anim="aucune"]) .anim-pop { animation: pop-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
+html:not([data-anim="aucune"]) .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+html:not([data-anim="aucune"]) .reveal.is-visible { opacity: 1; transform: none; }
+html:not([data-anim="aucune"]) .shape-galet { animation: morph 14s ease-in-out infinite; }
+html:not([data-anim="aucune"]) .shape-galet-late { animation-delay: -5s; }
+
+/* Dynamiques uniquement */
+html[data-anim="dynamiques"] .hero-float { animation: float 6s ease-in-out infinite; }
+html[data-anim="dynamiques"] .spin-slow { animation: spin 40s linear infinite; }
+html[data-anim="dynamiques"] .card-lift { transition: transform 0.35s ease; }
+html[data-anim="dynamiques"] .card-lift:hover { transform: translateY(-6px); }
+
+/* Bandeau d'annonce (animation choisie séparément) */
+.marquee-track { animation: marquee 30s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.ticker-in { animation: ticker-in 0.5s ease-out both; }
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  animation: shine 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Visiteurs qui ont demandé moins de mouvements dans leur système : tout s'affiche sans animation */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .anim-in, .anim-pop, .hero-float, .spin-slow, .shape-galet, .marquee-track, .ticker-in, .shine::after { animation: none !important; }
+}

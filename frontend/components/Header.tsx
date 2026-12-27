@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCart } from '@/lib/cart';
 import { usePublicSettings } from '@/lib/settings';
 import { imageUrl } from '@/lib/api';
+import AnnouncementBar from './AnnouncementBar';
 
 export default function Header() {
   const { count } = useCart();
@@ -13,7 +14,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40">
       {announcement.enabled && announcement.text && (
-        <div className="bg-forest text-ivory text-center text-xs py-2 px-4">{announcement.text}</div>
+        <AnnouncementBar text={announcement.text} animation={announcement.animation} />
       )}
       <div className="border-b border-line bg-ivory">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 md:h-20 md:py-0">

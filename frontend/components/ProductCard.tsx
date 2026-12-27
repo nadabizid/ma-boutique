@@ -12,7 +12,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const rating = product.avg_rating ? parseFloat(product.avg_rating) : 0;
 
   return (
-    <Link href={`/produits/${product.slug}`} className="group block">
+    <Link href={`/produits/${product.slug}`} className="group block card-lift">
       <div className="aspect-[4/5] bg-surface overflow-hidden mb-3 relative">
         {product.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element

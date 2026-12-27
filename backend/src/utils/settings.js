@@ -6,7 +6,7 @@ const DEFAULTS = {
   theme: { preset: 'foret', colors: null },
   shipping: { default_fee: 0, free_threshold: null },
   gift_wrap: { enabled: false, price: 0 },
-  announcement: { enabled: false, text: '' },
+  announcement: { enabled: false, text: '', animation: 'defilement' },
   hero: {
     eyebrow: 'Bienvenue',
     title: 'Des produits soigneusement sélectionnés, livrés chez vous.',
@@ -14,7 +14,10 @@ const DEFAULTS = {
     button_label: 'Voir le catalogue',
     button_link: '/produits',
     image_url: '',
+    image_shape: 'arche',
   },
+  // Animations du site : aucune, douces (apparitions en fondu) ou dynamiques (en plus : mouvements continus)
+  effects: { level: 'douces' },
   home_sections: [
     { key: 'nouveautes', title: 'Nouveautés', enabled: true, limit: 8 },
     { key: 'promotions', title: 'Promotions', enabled: false, limit: 4 },
@@ -24,6 +27,12 @@ const DEFAULTS = {
   seo: { site_title: '', site_description: '' },
   notifications: { admin_email: '', new_order_email: true, customer_confirmation_email: true },
 };
+
+// Choix proposés dans l'admin (Paramètres > Page d'accueil)
+const HERO_SHAPES = ['carre', 'arche', 'galet', 'arrondi', 'cercle', 'polaroid'];
+const ANNOUNCEMENT_ANIMATIONS = ['aucune', 'defilement', 'alternance', 'brillance'];
+const EFFECT_LEVELS = ['aucune', 'douces', 'dynamiques'];
+const pick = (v, allowed, def) => (allowed.includes(v) ? v : def);
 
 const THEME_KEYS = ['ivory', 'surface', 'ink', 'forest', 'forestDark', 'brass', 'clay', 'line'];
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -51,7 +60,10 @@ async function getPublic(client) {
     theme: { preset: s.theme.preset, colors: s.theme.colors },
     shipping: { default_fee: Number(s.shipping.default_fee) || 0, free_threshold: Number(s.shipping.free_threshold) > 0 ? Number(s.shipping.free_threshold) : null, rates },
     gift_wrap: { enabled: !!s.gift_wrap.enabled, price: Number(s.gift_wrap.price) || 0 },
-    announcement: s.announcement.enabled && s.announcement.text ? s.announcement : { enabled: false, text: '' },
+    announcement: s.announcement.enabled && s.announcement.text
+      ? { enabled: true, text: s.announcement.text, animation: pick(s.announcement.animation, ANNOUNCEMENT_ANIMATIONS, 'defilement') }
+      : { enabled: false, text: '', animation: 'aucune' },
+    effects: { level: pick(s.effects.level, EFFECT_LEVELS, 'douces') },
     seo: s.seo,
     governorates: GOVERNORATES,
   };
@@ -111,7 +123,14 @@ function sanitize(body) {
     out.gift_wrap = { enabled: flag(b.gift_wrap.enabled), price: cleanNum(b.gift_wrap.price, { min: 0, max: 1000, field: 'Prix emballage cadeau' }) || 0 };
   }
   if (isObj(b.announcement)) {
-    out.announcement = { enabled: flag(b.announcement.enabled), text: cleanStr(b.announcement.text, { max: 200 }) };
+    out.announcement = {
+      enabled: flag(b.announcement.enabled),
+      text: cleanStr(b.announcement.text, { max: 300 }),
+      animation: pick(b.announcement.animation, ANNOUNCEMENT_ANIMATIONS, 'defilement'),
+    };
+  }
+  if (isObj(b.effects)) {
+    out.effects = { level: pick(b.effects.level, EFFECT_LEVELS, 'douces') };
   }
   if (isObj(b.hero)) {
     const h = b.hero;
@@ -123,6 +142,7 @@ function sanitize(body) {
       button_label: cleanStr(h.button_label, { max: 40 }),
       button_link: link ? safeUrl(link, 300) || '/produits' : '/produits',
       image_url: safeUrl(h.image_url),
+      image_shape: pick(h.image_shape, HERO_SHAPES, 'arche'),
     };
   }
   if (Array.isArray(b.home_sections)) {
@@ -162,4 +182,4 @@ function sanitize(body) {
   return { values: out, rates };
 }
 
-module.exports = { DEFAULTS, getAll, getRates, getPublic, saveKey, sanitize };
+module.exports = { HERO_SHAPES, ANNOUNCEMENT_ANIMATIONS, EFFECT_LEVELS, DEFAULTS, getAll, getRates, getPublic, saveKey, sanitize };
